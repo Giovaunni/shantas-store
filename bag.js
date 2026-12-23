@@ -334,6 +334,7 @@ function showReview() {
       <p><strong>${esc(plainLine(details.name, 80))}</strong></p><p>${delivery ? esc(plainLine(details.area, 120) + ', ' + details.parish) : 'Time and place confirmed on WhatsApp'}</p>${plainLine(details.note) ? `<p class="receipt-note">“${esc(plainLine(details.note))}”</p>` : ''}</section>
     <dl class="receipt-totals"><div><dt>Subtotal</dt><dd>${money(bagTotal(bag))}</dd></div>${delivery ? '<div><dt>Delivery fee</dt><dd>Confirmed on WhatsApp</dd></div>' : ''}
       <div class="receipt-total"><dt>${delivery ? 'Total before delivery' : 'Total'}</dt><dd>${money(bagTotal(bag))}</dd></div></dl></article>
+    ${bag.some((line) => line.sample) ? '<p class="notice"><strong>This is a test order.</strong> These are sample products, so they can’t be delivered yet.</p>' : ''}
     ${order.unchecked ? '<p class="notice">We’ll confirm stock with you on WhatsApp.</p>' : ''}
     <section class="next-steps"><h3>What happens next</h3><ol><li>We check your items are in stock.</li><li>We agree payment with you.</li><li>We arrange ${delivery ? 'delivery' : 'pickup'}.</li></ol></section>
     <details class="message"><summary>See the message</summary><pre tabindex="0">${esc(message)}</pre></details>

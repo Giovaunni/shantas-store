@@ -31,7 +31,9 @@ async function fromLive(path, body) {
 }
 
 const photo = (url) => (url.startsWith('/media/') ? live : base) + url;
-const forPreview = (catalog) => ({ ...catalog, settings: { ...catalog.settings, ...(!ordersHere && { checkoutEnabled: false, liveStore: live }) } });
+// When sending is on here, orders go to the shop’s number even while the products are samples. Those orders say so.
+const sendTo = (catalog) => (ordersHere && catalog.settings.contact) || '';
+const forPreview = (catalog) => ({ ...catalog, settings: { ...catalog.settings, checkoutEnabled: Boolean(sendTo(catalog)), ...(!ordersHere && { liveStore: live }) } });
 
 export async function staticApi(path, body) {
   if (path === '/api/catalog') {
@@ -45,7 +47,7 @@ export async function staticApi(path, body) {
     const catalog = await savedCatalog();
     const buyable = (choice) => ({ ...choice, buyable: choice.state !== 'out', limit: null });
     const products = catalog.products.map((item) => ({ ...buyable(item), variants: item.variants.map(buyable) }));
-    return { ...checkBag(products, body), sendTo: ordersHere && catalog.settings.checkoutEnabled ? catalog.settings.contact : '', unchecked: true };
+    return { ...checkBag(products, body), sendTo: sendTo(catalog), unchecked: true };
   }
   throw new Error('This part of the store is not available here.');
 }

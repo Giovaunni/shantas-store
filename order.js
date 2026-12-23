@@ -82,7 +82,8 @@ export const plainLine = (value, max = 300) => String(value ?? '').replace(/[*~`
 
 export function orderMessage({ lines, details, reference, date }) {
   const text = [
-    'Hi Shanta’s Fashionable Finds! I’d like to place an order.', '', `*Order ${reference}* · ${date}`, '',
+    'Hi Shanta’s Fashionable Finds! I’d like to place an order.', '',
+    ...(lines.some((line) => line.sample) ? ['*Test order: these are sample products*', ''] : []), `*Order ${reference}* · ${date}`, '',
     ...lines.flatMap((line, index) => [
       `${index + 1}. ${plainLine(line.name)}${line.option ? ` (${plainLine(line.option)})` : ''}`,
       `   ${line.quantity} × ${money(line.price)} = ${money(line.price * line.quantity)}`

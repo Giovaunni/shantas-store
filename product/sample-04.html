@@ -1,22 +1,22 @@
 <!doctype html>
-<html data-base="/shantas-store" lang="en-JM">
+<html data-base="/shantas-store" data-live="" data-orders="off" lang="en-JM">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#301724">
   <meta name="description" content="Shop bed sheets, household essentials, air fresheners and more at Shanta’s Fashionable Finds in Jamaica.">
   <title>Shanta’s Fashionable Finds | Jamaican Home Essentials</title>
+  <link rel="icon" href="/shantas-store/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/shantas-store/store.css">
   <script type="module" src="/shantas-store/store.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <div id="shell"></div>
-  <main id="main" tabindex="-1"><p class="loading" role="status">Opening the shop…</p></main>
+  <main id="main" tabindex="-1"><p class="visually-hidden" role="status">Opening the shop…</p></main>
   <footer id="footer"></footer>
-  <dialog id="bag" class="drawer" aria-labelledby="bag-title">
-    <div id="bag-content"></div>
-  </dialog>
+  <dialog id="bag" class="drawer" aria-labelledby="bag-title"></dialog>
+  <dialog id="options" class="panel options-panel" aria-labelledby="options-title"></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <noscript><p class="wrap">Turn on JavaScript to browse the shop and use your bag.</p></noscript>
 </body>

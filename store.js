@@ -86,7 +86,7 @@ function bindCards(root = main) {
 function orderSteps() {
   const steps = [
     ['bag', 'Add your finds', 'Pick a size or scent and see what’s in stock.'],
-    ['check', 'Check your order', 'Add your name and delivery area, then see a clear summary in JMD.'],
+    ['check', 'Check your order', 'Add your name and parish, then see a clear summary in JMD.'],
     ['chat', 'Send it on WhatsApp', 'We confirm stock, payment and delivery or pickup with you in chat.']
   ];
   return `<ol class="steps">${steps.map(([name, title, text], i) => `<li data-reveal><span class="step-icon">${icon(name)}</span>

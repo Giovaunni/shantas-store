@@ -77,24 +77,26 @@ export function orderReference() {
 
 export const orderDate = (now = new Date()) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Jamaica' }).format(now);
 
-// Typed text becomes one plain line, so a note cannot look like another order line or heading.
-export const plainLine = (value, max = 300) => String(value ?? '').replace(/[*~`]/g, '').replace(/[\s\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ').trim().slice(0, max);
+// Typed text becomes one plain line without WhatsApp's formatting marks, so a note cannot look like part of the order.
+export const plainLine = (value, max = 300) => String(value ?? '').replace(/[*~`]/g, '').replace(/[\s\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ')
+  .replace(/(^|[^\p{L}\p{N}])_+|_+(?=[^\p{L}\p{N}]|$)/gu, '$1').trim().slice(0, max);
 
+// Plain text only. WhatsApp shows * marks as they are until a message is sent, and restyles lines that start
+// with "1." or "-", so capitals and blank lines do the work and it looks the same before and after sending.
 export function orderMessage({ lines, details, reference, date }) {
-  const text = [
-    'Hi Shanta’s Fashionable Finds! I’d like to place an order.', '',
-    ...(lines.some((line) => line.sample) ? ['*Test order: these are sample products*', ''] : []), `*Order ${reference}* · ${date}`, '',
-    ...lines.flatMap((line, index) => [
-      `${index + 1}. ${plainLine(line.name)}${line.option ? ` (${plainLine(line.option)})` : ''}`,
-      `   ${line.quantity} × ${money(line.price)} = ${money(line.price * line.quantity)}`
-    ]), '',
-    `*Subtotal: ${money(bagTotal(lines))}*`
+  const delivery = details.method === 'delivery';
+  const note = plainLine(details.note);
+  const parts = [
+    ['Hi Shanta’s Fashionable Finds! I’d like to place an order.'],
+    lines.some((line) => line.sample) && ['TEST ORDER (sample products)'],
+    [`ORDER ${reference}`, date],
+    ...lines.map((line) => [
+      `${line.quantity} x ${plainLine(line.name)}${line.option ? ` (${plainLine(line.option)})` : ''}`,
+      line.quantity > 1 ? `${money(line.price)} each = ${money(line.price * line.quantity)}` : money(line.price)
+    ]),
+    [`SUBTOTAL: ${money(bagTotal(lines))}`, delivery && 'Delivery fee: please confirm'],
+    [`Name: ${plainLine(details.name, 80)}`, delivery ? `Delivery to: ${plainLine(details.parish, 40)}` : 'Pickup: please confirm the time and place', note && `Note: ${note}`],
+    [`Please confirm stock, payment and ${details.method}. Thank you!`]
   ];
-  if (details.method === 'delivery') text.push('Delivery fee: please confirm');
-  text.push('', `*Name:* ${plainLine(details.name, 80)}`);
-  if (details.method === 'delivery') text.push(`*Delivery to:* ${plainLine(details.area, 120)}, ${plainLine(details.parish, 40)}`);
-  else text.push('Pickup: please confirm the time and place');
-  if (plainLine(details.note)) text.push(`*Note:* ${plainLine(details.note)}`);
-  text.push('', `Please confirm stock, payment and ${details.method}. Thank you!`);
-  return text.join('\n');
+  return parts.filter(Boolean).map((part) => part.filter(Boolean).join('\n')).join('\n\n');
 }

@@ -16,8 +16,9 @@ let checking = null;
 let step = 0;
 let order = null;
 
-const blankDetails = { name: '', method: '', parish: '', area: '', note: '' };
-const details = { ...blankDetails, ...readStored(sessionStorage, detailsKey, {}) };
+const blankDetails = { name: '', method: '', parish: '', note: '' };
+const typed = readStored(sessionStorage, detailsKey, {});
+const details = Object.fromEntries(Object.entries(blankDetails).map(([name, blank]) => [name, typed[name] ?? blank]));
 
 function readStored(storage, key, fallback) {
   try { return JSON.parse(storage.getItem(key)) ?? fallback; } catch { return fallback; }
@@ -263,8 +264,7 @@ function refreshCatalog(lines) {
 const checks = {
   name: () => plainLine(details.name) ? '' : 'Enter your name so we know who to reply to.',
   method: () => details.method ? '' : 'Choose delivery or pickup.',
-  parish: () => details.method !== 'delivery' || parishes.includes(details.parish) ? '' : 'Choose the parish we’re delivering to.',
-  area: () => details.method !== 'delivery' || plainLine(details.area) ? '' : 'Enter your area or a landmark, such as Half Way Tree.'
+  parish: () => details.method !== 'delivery' || parishes.includes(details.parish) ? '' : 'Choose the parish we’re delivering to.'
 };
 
 function showDetails() {
@@ -278,7 +278,6 @@ function showDetails() {
     </div>${error('method')}${fulfillment ? `<p class="hint">${esc(fulfillment)}</p>` : ''}</fieldset>
     <div class="delivery-fields" ${details.method === 'delivery' ? '' : 'hidden'}>
       <div class="field"><label for="order-parish">Parish</label><select id="order-parish" name="parish" aria-describedby="error-parish"><option value="">Choose a parish</option>${parishes.map((parish) => `<option ${parish === details.parish ? 'selected' : ''}>${parish}</option>`).join('')}</select>${error('parish')}</div>
-      <div class="field"><label for="order-area">Area or landmark</label><input id="order-area" name="area" autocomplete="off" maxlength="120" value="${esc(details.area)}" aria-describedby="error-area">${error('area')}</div>
     </div>
     <div class="field"><label for="order-note">Note for the store <span class="hint">(optional)</span></label><textarea id="order-note" name="note" rows="3" maxlength="300">${esc(details.note)}</textarea><small data-note-count>${details.note.length} of 300</small></div>
     </div><div class="drawer-foot"><div class="subtotal"><span>Subtotal</span><span>${money(bagTotal(bag))}</span></div>
@@ -299,7 +298,7 @@ function showDetails() {
     if (checks[name] && form.querySelector(`[data-error="${name}"]`).textContent) mark(name);
   });
   form.addEventListener('focusout', (event) => {
-    if (['name', 'parish', 'area'].includes(event.target.name) && form.contains(event.relatedTarget)) mark(event.target.name);
+    if (['name', 'parish'].includes(event.target.name) && form.contains(event.relatedTarget)) mark(event.target.name);
   });
   form.onsubmit = async (event) => {
     event.preventDefault();
@@ -331,12 +330,12 @@ function showReview() {
     <section><div class="receipt-head"><h4>Items</h4><button type="button" class="text-link" data-go="0">Edit<span class="visually-hidden"> items</span></button></div>
       <ul>${bag.map((line) => `<li>${picture(line.photo)}<div><strong>${esc(line.name)}</strong>${line.option ? `<span>${esc(line.option)}</span>` : ''}<span>${line.quantity} × ${money(line.price)}</span></div><strong class="price">${money(line.quantity * line.price)}</strong></li>`).join('')}</ul></section>
     <section><div class="receipt-head"><h4>${delivery ? 'Delivery' : 'Pickup'}</h4><button type="button" class="text-link" data-go="1">Edit<span class="visually-hidden"> your details</span></button></div>
-      <p><strong>${esc(plainLine(details.name, 80))}</strong></p><p>${delivery ? esc(plainLine(details.area, 120) + ', ' + details.parish) : 'Time and place confirmed on WhatsApp'}</p>${plainLine(details.note) ? `<p class="receipt-note">“${esc(plainLine(details.note))}”</p>` : ''}</section>
+      <p><strong>${esc(plainLine(details.name, 80))}</strong></p><p>${delivery ? esc(details.parish) : 'Time and place confirmed on WhatsApp'}</p>${plainLine(details.note) ? `<p class="receipt-note">“${esc(plainLine(details.note))}”</p>` : ''}</section>
     <dl class="receipt-totals"><div><dt>Subtotal</dt><dd>${money(bagTotal(bag))}</dd></div>${delivery ? '<div><dt>Delivery fee</dt><dd>Confirmed on WhatsApp</dd></div>' : ''}
       <div class="receipt-total"><dt>${delivery ? 'Total before delivery' : 'Total'}</dt><dd>${money(bagTotal(bag))}</dd></div></dl></article>
     ${bag.some((line) => line.sample) ? '<p class="notice"><strong>This is a test order.</strong> These are sample products, so they can’t be delivered yet.</p>' : ''}
     ${order.unchecked ? '<p class="notice">We’ll confirm stock with you on WhatsApp.</p>' : ''}
-    <section class="next-steps"><h3>What happens next</h3><ol><li>We check your items are in stock.</li><li>We agree payment with you.</li><li>We arrange ${delivery ? 'delivery' : 'pickup'}.</li></ol></section>
+    <section class="next-steps"><h3>What happens next</h3><ol><li>We check your items are in stock.</li><li>We agree payment with you.</li><li>${delivery ? 'We ask for your address and arrange delivery' : 'We arrange pickup'}.</li></ol></section>
     <details class="message"><summary>See the message</summary><pre tabindex="0">${esc(message)}</pre></details>
     </div><div class="drawer-foot">${main}
     <button type="button" class="btn secondary" data-copy>${icon('copy')} Copy order</button><p class="copy-status" role="status"></p></div>`);
